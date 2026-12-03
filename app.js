@@ -1,6 +1,6 @@
 const KEY = 'shoghlna.decisions.v1';
 const PREVIEW = /numbers=1/.test(location.search);
-let D = null, tab = 'work', showBlk = /blk=1/.test(location.search), offline = false, failed = false;
+let M = null, D = null, tab = 'work', showBlk = /blk=1/.test(location.search), offline = false, failed = false;
 const $ = s => document.querySelector(s);
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -50,11 +50,21 @@ function num() {
       <b>${esc(x.value || '—')}</b></div>`;
   }).join('') : '<div class="card muted">الأرقام لسه ما وصلتش.</div>');
 }
+const ST = { working: ['شغال', 'ok'], stopped: ['واقف', 'bad'], empty: ['توكن خلص', 'warn'], none: ['مش متسجل', 'gray'], unknown: ['مش معروف', 'gray'] };
+const dt = s => s ? `${dayOf(s)} ${s.slice(11, 16)}` : 'لسه ما اتحدثش';
+function muse() {
+  const m = (M && M.muses) || [];
+  return '<h2>الميوزات</h2>' + (m.length ? m.map(x => {
+    const [l, c] = ST[x.status] || ST.unknown;
+    const u = x.usage === null || x.usage === undefined || x.usage === '' ? '—' : esc(x.usage) + '%';
+    return `<div class="card num"><div><div class="who">${esc(x.code)}</div>${x.note ? `<div class="txt">${esc(x.note)}</div>` : ''}<div class="meta">آخر تحديث: ${dt(x.updated)}</div><div class="meta">الاستهلاك: ${u}</div></div><span class="st ${c}">${l}</span></div>`;
+  }).join('') : '<div class="card muted">لسه مفيش بيانات.</div>');
+}
 function render() {
   if (failed && !D) { $('#app').innerHTML = '<div class="card">حصلت مشكلة في التحميل. جرّب تاني.</div>'; $('#upd').textContent = ''; return; }
   if (!D) { $('#app').innerHTML = '<div class="card muted">ثانية واحدة...</div>'; return; }
-  $('#upd').textContent = `آخر تحديث: ${dayOf(D.updated)} ${D.updated.slice(11, 16)}`;
-  $('#app').innerHTML = { work, done, dec, num }[tab]();
+  $('#upd').textContent = `آخر تحديث: ${dt([D.updated, M && M.updated].filter(Boolean).sort().pop())}`;
+  $('#app').innerHTML = { work, done, muse, dec, num }[tab]();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('act', b.dataset.t === tab));
   const bl = (D.blockers || []).length, s = saved();
   const pend = (D.decisions || []).filter(x => !s[x.id] || s[x.id] === 'later').length;
@@ -71,8 +81,9 @@ async function load() {
     const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw 0;
     D = await r.json(); offline = false; failed = false;
+    try { const rm = await fetch('muses.json?t=' + Date.now(), { cache: 'no-store' }); if (rm.ok) M = await rm.json(); } catch {}
   } catch {
-    try { const c = await caches.match('data.json'); if (c) { D = await c.json(); offline = true; } else failed = true; } catch { failed = true; }
+    try { const c = await caches.match('data.json'); if (c) { D = await c.json(); offline = true; const cm = await caches.match('muses.json'); if (cm) M = await cm.json(); } else failed = true; } catch { failed = true; }
   }
   render();
 }

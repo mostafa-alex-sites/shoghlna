@@ -1,11 +1,8 @@
-{
-  "updated": "2026-12-03T15:45",
-  "muses": [
-    {"code": "O8CRMD", "status": "unknown", "updated": "", "usage": null, "note": ""},
-    {"code": "JADU1C", "status": "unknown", "updated": "", "usage": null, "note": ""},
-    {"code": "W5G9BN", "status": "unknown", "updated": "", "usage": null, "note": ""},
-    {"code": "AYYCUW", "status": "empty", "updated": "2026-12-03T14:15", "usage": null, "note": "الرصيد الأسبوعي خلص، بيتجدد 7 ديسمبر"},
-    {"code": "I6GLMD", "status": "unknown", "updated": "", "usage": null, "note": ""},
-    {"code": "J3K97D", "status": "unknown", "updated": "", "usage": null, "note": "صور بس"}
-  ]
-}
+{"updated":"2026-12-03T14:15","muses":[
+{"code":"AYYCUW","status":"working","updated":"2026-12-03T14:15","usage":91,"note":"رندر فيديو شغال، مفيش rate limit"},
+{"code":"I6GLMD","status":"unknown","updated":"2026-12-03T02:07","usage":23,"note":"آخر قراية استهلاك ٢٣٪"},
+{"code":"J3K97D","status":"unknown","updated":"2026-12-03T02:01","usage":1,"note":"آخر قراية استهلاك ١٪"},
+{"code":"JADU1C","status":"unknown","updated":"2026-12-02T23:49","usage":68,"note":"الرصيد الأسبوعي خلص، بيتجدد ٣ ديسمبر"},
+{"code":"O8CRMD","status":"working","updated":"2026-12-01T02:17","usage":null,"note":"آخر قراية موثقة: 1 ديسمبر"},
+{"code":"W5G9BN","status":"unknown","updated":"","usage":null,"note":"ربط الحساب مش متأكد منه"}
+]}

@@ -1,11 +1,13 @@
 const KEY = 'shoghlna.decisions.v1';
 const PREVIEW = /numbers=1/.test(location.search);
-let D = null, tab = 'work', showBlk = false, offline = false, failed = false;
+let D = null, tab = 'work', showBlk = /blk=1/.test(location.search), offline = false, failed = false;
 const $ = s => document.querySelector(s);
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dayOf = s => s ? `${+s.slice(8, 10)} ${MONTHS[+s.slice(5, 7) - 1]}` : '';
 const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const WA = 'https://wa.me/16508702892?text=';
+const wa = t => WA + encodeURIComponent(t);
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 const todayStr = () => D.updated.slice(0, 10);
 
@@ -13,7 +15,7 @@ function work() {
   const b = D.blockers || [];
   let h = '<h2>الشغل الجاري</h2>';
   if (b.length) h += `<button class="pill" id="blkbtn">⚠ ${b.length} حاجة واقفة${showBlk ? ' (إخفاء)' : ' (فتح)'}</button>`;
-  if (showBlk) h += b.map(x => `<div class="card blk"><div class="txt">${esc(x.text)}</div><div class="meta">من ${dayOf(x.date)}</div></div>`).join('');
+  if (showBlk) h += b.map(x => `<div class="card blk"><div class="txt">${esc(x.text)}</div><div class="meta">من ${dayOf(x.date)}</div><a class="btn reply" href="${esc(wa('بخصوص الحاجة الواقفة: ' + x.text))}" target="_blank" rel="noopener">رد</a></div>`).join('');
   const w = D.work || [];
   h += w.length ? w.map(x => `<div class="card"><div class="who">${esc(x.who)}</div><div class="txt ${x.text ? '' : 'muted'}">${esc(x.text) || 'مفيش شغل دلوقتي'}</div></div>`).join('')
     : '<div class="card muted">كله هادي دلوقتي. مفيش شغل شغال.</div>';
@@ -32,10 +34,10 @@ function dec() {
   const lab = { yes: 'موافق', no: 'لأ', later: 'بعدين' };
   return '<h2>محتاج قرارك</h2>' + (d.length ? d.map(x => {
     const v = s[x.id];
-    const btn = k => `<button class="${k} ${v === k ? 'on' : ''}" data-id="${esc(x.id)}" data-v="${k}">${lab[k]}</button>`;
+    const btn = k => `<a class="btn ${k} ${v === k ? 'on' : ''}" data-id="${esc(x.id)}" data-v="${k}" href="${esc(wa('قرار: ' + x.q + ' — ' + lab[k]))}" target="_blank" rel="noopener">${lab[k]}</a>`;
     return `<div class="card"><div class="txt"><b>${esc(x.q)}</b><br><span class="muted">لو وافقت: ${esc(x.yes)}</span></div>
       <div class="btns">${btn('yes')}${btn('no')}${btn('later')}</div>
-      ${v ? `<div class="ok">اتسجل (${lab[v]}) على جهازك. ابعتلي في واتساب عشان ${esc(x.who)} ينفذ.</div>` : ''}</div>`;
+      ${v ? `<div class="ok">اتسجل (${lab[v]}). لو واتساب ماتفتحش، دوس على الزرار تاني وابعت الرسالة عشان ${esc(x.who)} ينفذ.</div>` : ''}</div>`;
   }).join('') : '<div class="card muted">مفيش حاجة مستنية قرارك.</div>');
 }
 function num() {
@@ -77,7 +79,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; render(); window.scrollTo(0, 0); return; }
   if (e.target.closest('#blkbtn')) { showBlk = !showBlk; render(); return; }
   const b = e.target.closest('[data-v]');
-  if (b) { const s = saved(); s[b.dataset.id] = b.dataset.v; localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+  if (b) { const s = saved(); s[b.dataset.id] = b.dataset.v; localStorage.setItem(KEY, JSON.stringify(s)); setTimeout(render, 400); }
 });
 $('#refresh').onclick = () => { $('#upd').textContent = 'ثانية واحدة...'; load(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

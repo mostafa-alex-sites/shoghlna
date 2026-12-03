@@ -49,3 +49,4 @@ textarea { font: inherit; font-size: 17px; width: 100%; padding: 10px 12px; bord
 .st { padding: 6px 14px; border-radius: 14px; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .st.ok { background: #dff3ea; color: #20705e; } .st.bad { background: #fdecea; color: #b3261e; } .st.warn { background: #fff0d6; color: #b26a00; } .st.gray { background: #ece9e1; color: #6b6860; }
 nav button { font-size: 15px; }
+[hidden]{display:none !important}

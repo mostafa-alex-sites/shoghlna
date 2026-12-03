@@ -100,9 +100,19 @@ load();
 
 // خانة الأوامر: كتابة أو صوت، والإرسال عن طريق واتساب
 const txt = $('#cmdtxt'), send = $('#send'), mic = $('#mic'), msg = $('#micmsg');
-function syncSend() { const v = txt.value.trim(); send.href = v ? wa('أمر: ' + v) : '#'; send.classList.toggle('disabled', !v); }
+const EXEC = 'https://script.google.com/macros/s/AKfycbzoFUsGLCLxCmc4SjnWfCWMD5ZH8Cdjlzm7BuLRAYBvhej45OY1KYIQedv9Kp2KzxDB/exec';
+const wafb = $('#wafb');
+function syncSend() { const v = txt.value.trim().slice(0, 1000); wafb.href = v ? wa('أمر: ' + v) : '#'; send.classList.toggle('disabled', !v); }
 txt.addEventListener('input', syncSend);
-send.addEventListener('click', e => { if (send.classList.contains('disabled')) e.preventDefault(); });
+send.addEventListener('click', async () => {
+  if (send.classList.contains('disabled')) return;
+  const v = txt.value.trim().slice(0, 1000); if (!v) return;
+  send.classList.add('disabled'); msg.textContent = 'بيتبعت...';
+  try {
+    await fetch(EXEC, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'أمر', text: v, at: new Date().toISOString() }) });
+    msg.textContent = 'اتبعت. الأمر غير موثّق، وأي حاجة فيها فلوس أو حسابات هتتأكد على واتساب.'; wafb.hidden = true; txt.value = ''; syncSend();
+  } catch (e) { msg.textContent = 'الإرسال المباشر فشل. ابعته على واتساب.'; wafb.hidden = false; send.classList.remove('disabled'); }
+});
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SR) {
   mic.hidden = false;

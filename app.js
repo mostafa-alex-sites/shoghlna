@@ -63,6 +63,7 @@ function render() {
   const showN = (D.settings && D.settings.showNumbers) || PREVIEW;
   document.querySelector('[data-t=num]').hidden = !showN;
   if (tab === 'num' && !showN) { tab = 'work'; return render(); }
+  $('#cmd').hidden = tab !== 'work';
   const bn = $('#banner'); bn.hidden = !offline; bn.textContent = 'مفيش اتصال. بتشوف آخر نسخة محفوظة.';
 }
 async function load() {
@@ -85,3 +86,24 @@ $('#refresh').onclick = () => { $('#upd').textContent = 'ثانية واحدة..
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (location.hash) tab = location.hash.slice(1);
 load();
+
+// خانة الأوامر: كتابة أو صوت، والإرسال عن طريق واتساب
+const txt = $('#cmdtxt'), send = $('#send'), mic = $('#mic'), msg = $('#micmsg');
+function syncSend() { const v = txt.value.trim(); send.href = v ? wa('أمر: ' + v) : '#'; send.classList.toggle('disabled', !v); }
+txt.addEventListener('input', syncSend);
+send.addEventListener('click', e => { if (send.classList.contains('disabled')) e.preventDefault(); });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  mic.hidden = false;
+  let rec = null, on = false;
+  mic.onclick = () => {
+    if (on) { rec && rec.stop(); return; }
+    rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = true; rec.continuous = false;
+    const base = txt.value ? txt.value.trim() + ' ' : '';
+    rec.onstart = () => { on = true; mic.textContent = '⏹ وقف'; msg.textContent = 'بسمعك...'; };
+    rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; txt.value = base + t; syncSend(); };
+    rec.onerror = ev => { msg.textContent = ev.error === 'not-allowed' ? 'اسمح للمتصفح باستخدام الميك واكتب لحد ما تسمح.' : 'الميك ماشتغلش. اكتب الأمر.'; };
+    rec.onend = () => { on = false; mic.textContent = '🎤 ميك'; if (msg.textContent === 'بسمعك...') msg.textContent = 'راجع النص وعدّله قبل الإرسال.'; };
+    try { rec.start(); } catch { msg.textContent = 'الميك ماشتغلش. اكتب الأمر.'; }
+  };
+}

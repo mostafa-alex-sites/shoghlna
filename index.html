@@ -16,6 +16,12 @@
 <body>
 <header class="top"><img src="icon.svg" alt=""><div><h1>شغلنا النهارده</h1><div id="upd" class="sub">ثانية واحدة...</div></div><button id="refresh" class="soft">تحديث</button></header>
 <div id="banner" class="banner" hidden></div>
+<section id="cmd" class="cmd" hidden>
+  <label for="cmdtxt">أمر جديد</label>
+  <textarea id="cmdtxt" rows="3" placeholder="اكتب الأمر أو دوس على الميك وقول"></textarea>
+  <div class="btns"><button id="mic" class="soft" type="button" hidden>🎤 ميك</button><a id="send" class="btn yes disabled" target="_blank" rel="noopener">إرسال</a></div>
+  <div id="micmsg" class="meta"></div>
+</section>
 <main id="app"></main>
 <nav id="tabs">
   <button data-t="work"><span>الشغل</span><i id="b-work" class="badge red" hidden></i></button>

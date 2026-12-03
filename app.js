@@ -1,4 +1,5 @@
 const KEY = 'shoghlna.decisions.v1';
+const PREVIEW = /numbers=1/.test(location.search);
 let D = null, tab = 'work', showBlk = false, offline = false, failed = false;
 const $ = s => document.querySelector(s);
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -57,6 +58,9 @@ function render() {
   const pend = (D.decisions || []).filter(x => !s[x.id] || s[x.id] === 'later').length;
   $('#b-work').hidden = !bl; $('#b-work').textContent = bl;
   $('#b-dec').hidden = !pend; $('#b-dec').textContent = pend;
+  const showN = (D.settings && D.settings.showNumbers) || PREVIEW;
+  document.querySelector('[data-t=num]').hidden = !showN;
+  if (tab === 'num' && !showN) { tab = 'work'; return render(); }
   const bn = $('#banner'); bn.hidden = !offline; bn.textContent = 'مفيش اتصال. بتشوف آخر نسخة محفوظة.';
 }
 async function load() {
@@ -77,4 +81,5 @@ document.addEventListener('click', e => {
 });
 $('#refresh').onclick = () => { $('#upd').textContent = 'ثانية واحدة...'; load(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if (location.hash) tab = location.hash.slice(1);
 load();

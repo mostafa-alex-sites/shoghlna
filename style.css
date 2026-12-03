@@ -34,3 +34,4 @@ nav button.act { color: #144678; font-weight: 700; box-shadow: inset 0 -4px 0 #1
 .badge { position: absolute; top: 8px; inset-inline-end: 18%; min-width: 22px; height: 22px; border-radius: 11px; background: #144678; color: #fff; font-size: 13px; font-style: normal; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
 .badge.red { background: #d9534f; }
 .badge[hidden], .banner[hidden] { display: none; }
+nav button[hidden] { display: none; }
